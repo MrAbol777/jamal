@@ -5,14 +5,20 @@ import { calcTotals, getInvoice } from "@/lib/invoice";
 import { fmtInvoiceNo, fmtRial } from "@/lib/format";
 import { dateToJ, fmtJ, todayJ } from "@/lib/jalali";
 import { PageHeader } from "@/components/page-header";
-import { IconInvoice, IconPencil } from "@/components/icons";
-import { DeleteInvoiceButton } from "./delete-button";
-import { PdfButton } from "./pdf-button";
+import { IconPencil } from "@/components/icons";
+import { OutputActions } from "./output-actions";
 import { StatementRows, type RowData } from "./rows";
 
 export const dynamic = "force-dynamic";
 
-export default async function StatementPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function StatementPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ add?: string }>;
+}) {
+  const autoAdd = (await searchParams).add === "1";
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
   const [inv, products] = await Promise.all([
@@ -47,7 +53,6 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
         <Link href={`/invoices/${id}/edit`} className="icon-btn" aria-label="ویرایش تاریخ و هزینه صورتحساب" title="ویرایش">
           <IconPencil size={20} />
         </Link>
-        <DeleteInvoiceButton id={id} />
       </PageHeader>
 
       <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
@@ -70,22 +75,10 @@ export default async function StatementPage({ params }: { params: Promise<{ id: 
           </dl>
         </section>
 
-        <section className="card !p-3 space-y-2" aria-label="دریافت PDF">
-          <div className="flex items-center justify-between gap-2 px-1 min-h-11">
-            <p className="text-sm font-bold text-slate-600">دریافت فایل PDF</p>
-            <a href={`/invoices/${id}/html`} target="_blank" rel="noopener" className="btn btn-ghost !min-h-11 !py-1 !px-3 text-sm">
-              <IconInvoice size={18} />
-              پیش‌نمایش
-            </a>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <PdfButton href={`/invoices/${id}/pdf?size=a4`} label="A4" hint="برگه بزرگ" primary />
-            <PdfButton href={`/invoices/${id}/pdf?size=a5`} label="A5" hint="برگه کوچک" />
-          </div>
-        </section>
+        <OutputActions id={id} fileBase={`صورتحساب ${inv.customer.name} ${inv.year}${String(inv.number).padStart(4, "0")}`.replace(/[\\/:*?"<>|]/g, "-")} />
       </div>
 
-      <StatementRows invoiceId={id} rows={rows} products={products} today={todayJ()} />
+      <StatementRows invoiceId={id} rows={rows} products={products} today={todayJ()} autoAdd={autoAdd} />
     </div>
   );
 }

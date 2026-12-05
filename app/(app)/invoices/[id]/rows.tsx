@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { deleteItem } from "@/app/actions";
-import { fmtNum, fmtRial, fmtWeight, toFaDigits } from "@/lib/format";
+import { fmtNum, fmtRial, fmtWeight, searchText, toFaDigits } from "@/lib/format";
 import type { J } from "@/lib/jalali";
-import { IconCalendar, IconPencil, IconPlus, IconSpinner, IconTrash, IconYarn } from "@/components/icons";
+import { IconCalendar, IconPencil, IconPlus, IconSearch, IconSpinner, IconTrash, IconYarn } from "@/components/icons";
 import { RowSheet, type ProductOpt } from "./row-sheet";
 
 export type RowData = {
@@ -21,8 +21,22 @@ export type RowData = {
   amount: number;
 };
 
-export function StatementRows({ invoiceId, rows, products, today }: { invoiceId: number; rows: RowData[]; products: ProductOpt[]; today: J }) {
-  const [editor, setEditor] = useState<{ row: RowData | null; key: number } | null>(null);
+export function StatementRows({
+  invoiceId,
+  rows,
+  products,
+  today,
+  autoAdd = false,
+}: {
+  invoiceId: number;
+  rows: RowData[];
+  products: ProductOpt[];
+  today: J;
+  /** از دکمه‌ی «ردیف جدید» در فهرست آمده: فرم افزودن از ابتدا باز باشد */
+  autoAdd?: boolean;
+}) {
+  const [editor, setEditor] = useState<{ row: RowData | null; key: number } | null>(autoAdd ? { row: null, key: 1 } : null);
+  const [query, setQuery] = useState("");
   const [lastDate, setLastDate] = useState<J>(today);
   const [removing, setRemoving] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -45,6 +59,13 @@ export function StatementRows({ invoiceId, rows, products, today }: { invoiceId:
   }
 
   const open = (row: RowData | null) => setEditor((e) => ({ row, key: (e?.key ?? 0) + 1 }));
+  const close = () => {
+    setEditor(null);
+    if (window.location.search) window.history.replaceState(null, "", window.location.pathname);
+  };
+
+  const q = searchText(query);
+  const shown = q ? rows.filter((r) => searchText(`${r.productName} ${r.havaleNo} ${r.dateStr}`).includes(q)) : rows;
 
   return (
     <section className="space-y-3" aria-labelledby="rows-title">
@@ -58,6 +79,33 @@ export function StatementRows({ invoiceId, rows, products, today }: { invoiceId:
 
       {error && <p className="alert alert-error" role="alert">{error}</p>}
 
+      {rows.length > 5 && (
+        <div className="space-y-2">
+          <div className="relative">
+            <IconSearch size={20} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
+            <input
+              type="search"
+              className="input !pr-11"
+              placeholder="جستجو: شماره حواله، نوع، تاریخ"
+              aria-label="جستجو در ردیف‌ها"
+              enterKeyHint="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          {q && (
+            <p className="text-sm text-muted px-1" role="status">
+              {toFaDigits(shown.length)} ردیف پیدا شد
+              {shown.length > 0 && (
+                <>
+                  {" "}· جمع: <b className="text-fg tabular-nums">{fmtRial(shown.reduce((s, r) => s + r.amount, 0))}</b> ریال
+                </>
+              )}
+            </p>
+          )}
+        </div>
+      )}
+
       {rows.length === 0 ? (
         <div className="card empty">
           <span className="empty-icon"><IconYarn size={30} /></span>
@@ -66,7 +114,7 @@ export function StatementRows({ invoiceId, rows, products, today }: { invoiceId:
         </div>
       ) : (
         <ul className="space-y-2">
-          {rows.map((r) => (
+          {shown.map((r) => (
             <li key={r.id} className="card row-card !p-3 flex items-start gap-3">
               <span className="grid place-items-center min-w-8 h-8 px-1.5 mt-0.5 rounded-lg bg-brand-soft text-brand text-xs font-bold tabular-nums shrink-0" title="شماره ردیف در چاپ">
                 {toFaDigits(r.no)}
@@ -125,7 +173,7 @@ export function StatementRows({ invoiceId, rows, products, today }: { invoiceId:
           defaultDate={lastDate}
           baseYear={today.y}
           onDateUsed={setLastDate}
-          onClose={() => setEditor(null)}
+          onClose={close}
         />
       )}
     </section>

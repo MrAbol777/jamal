@@ -515,3 +515,12 @@ input[type="file"].input::file-selector-button {
 }
 .meter.warn > span { background: #d97706; }
 .meter.alert > span { background: #dc2626; }
+
+/* دکمه‌های بزرگ خروجی (چاپ، اشتراک، دانلود) */
+.action-tile {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 72px;
+  padding: 8px 4px;
+  font-size: 0.9rem;
+}

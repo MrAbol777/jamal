@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { calcTotals } from "@/lib/invoice";
 import { fmtInvoiceNo, fmtRial, toEnDigits, toFaDigits } from "@/lib/format";
 import { fmtJ } from "@/lib/jalali";
-import { IconCalendar, IconChevron, IconInvoice, IconPlus, IconSearch } from "@/components/icons";
+import { IconCalendar, IconInvoice, IconPlus, IconSearch } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -94,8 +94,8 @@ export default async function StatementsPage({ searchParams }: { searchParams: P
           {invoices.map((inv) => {
             const t = calcTotals([{ amount: sumOf.get(inv.id) ?? 0 }], inv.expenseAmount);
             return (
-              <li key={inv.id}>
-                <Link href={`/invoices/${inv.id}`} className="card list-card flex items-center gap-3 !p-4">
+              <li key={inv.id} className="card list-card !p-0 flex items-stretch overflow-hidden">
+                <Link href={`/invoices/${inv.id}`} className="flex-1 min-w-0 flex items-center gap-3 p-4">
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <b className="block truncate text-[1.05rem]">{inv.customer.name}</b>
                     <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-[0.8rem] text-muted">
@@ -113,7 +113,14 @@ export default async function StatementsPage({ searchParams }: { searchParams: P
                       </span>
                     </div>
                   </div>
-                  <IconChevron size={20} className="text-slate-300 shrink-0" />
+                </Link>
+                <Link
+                  href={`/invoices/${inv.id}?add=1`}
+                  className="flex flex-col items-center justify-center gap-1 w-[4.5rem] shrink-0 border-r border-line bg-brand-soft text-brand text-xs font-bold"
+                  aria-label={`ثبت ردیف جدید برای ${inv.customer.name}`}
+                >
+                  <IconPlus size={24} />
+                  ردیف
                 </Link>
               </li>
             );

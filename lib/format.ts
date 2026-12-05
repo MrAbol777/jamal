@@ -50,3 +50,8 @@ export const cleanDec = (s: string) => {
   const [a, ...b] = t.split(".");
   return b.length ? `${a}.${b.join("")}` : a;
 };
+
+/** یکسان‌سازی متن برای جستجو: ارقام لاتین، «ی» و «ک» فارسی، بدون فاصله و نیم‌فاصله */
+export function searchText(s: string): string {
+  return toEnDigits(s.replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/\u200c/g, "")).toLowerCase();
+}

@@ -171,3 +171,19 @@ export const IconSpinner = ({ className = "", ...p }: P) => (
     <path d="M12 3a9 9 0 1 0 9 9" />
   </Base>
 );
+
+export const IconPrinter = (p: P) => (
+  <Base {...p}>
+    <path d="M7 9V3.5h10V9M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" />
+    <path d="M7 14h10v6.5H7z" />
+  </Base>
+);
+
+export const IconShare = (p: P) => (
+  <Base {...p}>
+    <circle cx="18" cy="5.5" r="2.8" />
+    <circle cx="6" cy="12" r="2.8" />
+    <circle cx="18" cy="18.5" r="2.8" />
+    <path d="M8.5 10.7l7-3.9M8.5 13.3l7 3.9" />
+  </Base>
+);

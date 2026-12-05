@@ -3,20 +3,20 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteInvoice } from "@/app/actions";
+import { toFaDigits } from "@/lib/format";
 import { IconSpinner, IconTrash } from "@/components/icons";
 
-export function DeleteInvoiceButton({ id }: { id: number }) {
+/** حذف کل صورتحساب؛ عمداً در صفحه‌ی ویرایش است تا اشتباهی لمس نشود */
+export function DeleteInvoiceButton({ id, name, rows }: { id: number; name: string; rows: number }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   return (
     <button
       type="button"
-      className="icon-btn icon-btn-danger"
-      aria-label="حذف صورتحساب"
-      title="حذف صورتحساب"
+      className="btn btn-danger w-full"
       disabled={pending}
       onClick={() => {
-        if (!confirm("این صورتحساب با همه ردیف‌هایش برای همیشه حذف شود؟")) return;
+        if (!confirm(`صورتحساب «${name}» با ${toFaDigits(rows)} ردیف برای همیشه حذف شود؟`)) return;
         start(async () => {
           await deleteInvoice(id);
           router.replace("/");
@@ -25,6 +25,7 @@ export function DeleteInvoiceButton({ id }: { id: number }) {
       }}
     >
       {pending ? <IconSpinner size={20} /> : <IconTrash size={20} />}
+      حذف کل صورتحساب
     </button>
   );
 }
