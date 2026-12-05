@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jamal-yarn-sales",
+  "main": "worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // ساخت PDF
+  "browser": { "binding": "BROWSER" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "jamal-yarn-sales" }],
+  // هر روز یک بار دیتابیس رایگان سوپابیس را فعال نگه می‌دارد
+  "triggers": { "crons": ["17 3 * * *"] },
+  // DATABASE_URL و SESSION_SECRET به‌صورت secret تنظیم می‌شوند (در این فایل نیستند)
+  "vars": { "COOKIE_SECURE": "1" }
+}

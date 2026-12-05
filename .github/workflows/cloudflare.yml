@@ -1,0 +1,40 @@
+name: cloudflare
+
+on:
+  push:
+    branches: [cloudflare]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      # فقط برای ساخت؛ به دیتابیسی وصل نمی‌شود
+      DATABASE_URL: postgresql://build:build@localhost:5432/build
+      DIRECT_URL: postgresql://build:build@localhost:5432/build
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build for Workers
+        run: |
+          set -o pipefail
+          npx opennextjs-cloudflare build 2>&1 | tee build.log || { echo "::error title=build failed::$(tail -n 25 build.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+      - name: Measure size (dry run)
+        run: |
+          set -o pipefail
+          npx wrangler deploy --dry-run --outdir /tmp/worker 2>&1 | tee size.log || { echo "::error title=dry run failed::$(tail -n 25 size.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+          echo "::notice title=worker size::$(grep -i 'total upload' size.log)"
+      # فقط وقتی توکن کلادفلر در Secrets ریپو گذاشته شده باشد
+      - name: Deploy
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          set -o pipefail
+          npx wrangler deploy 2>&1 | tee deploy.log || { echo "::error title=deploy failed::$(tail -n 25 deploy.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"; exit 1; }
+          echo "::notice title=deployed::$(grep -Eo 'https://[^ ]+workers.dev' deploy.log | head -1)"

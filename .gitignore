@@ -51,3 +51,8 @@ deploy/.env
 !.env.example
 !deploy/.env.example
 ADMIN-LOGIN*.txt
+
+# cloudflare
+.open-next
+.wrangler
+.dev.vars

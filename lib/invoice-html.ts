@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { escapeHtml as e, fmtInvoiceNo, fmtRial, fmtWeight, toFaDigits } from "./format";
 import { fmtJ } from "./jalali";
 import { calcTotals, type FullInvoice } from "./invoice";
@@ -16,18 +14,6 @@ export type InvoiceCompany = {
   logo: string | null;
 };
 
-let fontCss: string | null = null;
-function fonts(): string {
-  if (fontCss) return fontCss;
-  const dir = path.join(process.cwd(), "public", "fonts");
-  const face = (file: string, weight: number) =>
-    `@font-face{font-family:Vazirmatn;font-weight:${weight};src:url(data:font/woff2;base64,${fs
-      .readFileSync(path.join(dir, file))
-      .toString("base64")}) format("woff2")}`;
-  fontCss = face("Vazirmatn-Regular.woff2", 400) + face("Vazirmatn-Bold.woff2", 700);
-  return fontCss;
-}
-
 export type PaperSize = "a4" | "a5";
 
 /** تعداد ردیف‌های خالی بعد از آخرین ردیف (مثل نمونه‌های کاغذی) */
@@ -35,7 +21,7 @@ const SPARE_ROWS = 3;
 
 const s = (v: string | null | undefined) => (v ?? "").trim();
 
-export function invoiceHtml(inv: FullInvoice, co: InvoiceCompany, size: PaperSize = "a4"): string {
+export function invoiceHtml(inv: FullInvoice, co: InvoiceCompany, size: PaperSize, fontCss: string): string {
   const t = calcTotals(inv.items, inv.expenseAmount);
   const num = (v: string) => `<span class="n">${v}</span>`;
   // ممیز اعشار مثل نمونه‌های کاغذی نقطه است («٫» در این فونت شبیه «/» تاریخ دیده می‌شود)
@@ -77,7 +63,7 @@ export function invoiceHtml(inv: FullInvoice, co: InvoiceCompany, size: PaperSiz
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>صورتحساب ${e(customer)} - ${invNo}</title>
 <style>
-${fonts()}
+${fontCss}
 /* حاشیه صفحه از خود قالب (pdf.ts حاشیه را صفر می‌گذارد)؛ با @page در همه صفحات تکرار می‌شود */
 @page{size:${size === "a5" ? "A5" : "A4"};margin:${size === "a5" ? "7mm 7mm 7mm" : "12mm 13mm 12mm"}}
 *{box-sizing:border-box}
