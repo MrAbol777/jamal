@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { login, type ActionResult } from "../actions";
 import { IconLock, IconSpinner, IconUser, IconYarn } from "@/components/icons";
 import { BACKUP_MODAL_KEY } from "@/components/backup-modal";
+import { InstallApp } from "@/components/pwa";
 
 export default function LoginPage() {
   const [state, action, pending] = useActionState<ActionResult, FormData>(login, {});
@@ -51,6 +52,8 @@ export default function LoginPage() {
             {pending ? "در حال ورود..." : "ورود"}
           </button>
         </form>
+
+        <InstallApp />
       </div>
     </main>
   );
