@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { PageHeader } from "@/components/page-header";
+import { InstallApp } from "@/components/pwa";
 import { StatusCard } from "@/components/status-card";
 import { getSystemStatus } from "@/lib/status";
 import { RestoreCard } from "./restore-card";
@@ -14,6 +15,7 @@ export default async function SettingsPage() {
       <PageHeader title="تنظیمات" />
       <StatusCard status={status} />
       <RestoreCard />
+      <InstallApp />
       <SettingsForms s={{ companyName: s.companyName, subtitle: s.subtitle, address: s.address, phone: s.phone, mobile: s.mobile, managerName: s.managerName, footerNote: s.footerNote, logo: s.logo }} />
     </div>
   );
