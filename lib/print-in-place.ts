@@ -25,7 +25,9 @@ export async function printInPlace(url: string): Promise<void> {
 
   const win = frame.contentWindow;
   if (!win) throw new Error("no frame");
-  await win.document.fonts?.ready;
+  // پیش از چاپ، فونت‌ها کامل بارگذاری شوند
+  await Promise.all(Array.from(win.document.fonts, (f) => f.load().catch(() => null)));
+  await win.document.fonts.ready;
   win.focus();
   win.print();
 }

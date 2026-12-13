@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import "./globals.css";
 import { ServiceWorker } from "@/components/pwa";
 
@@ -17,6 +18,8 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // فونت‌ها هم‌زمان با استایل دریافت می‌شوند، نه بعد از آن
+  for (const weight of ["Regular", "Bold"]) preload(`/fonts/Vazirmatn-${weight}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     // افزونه‌های مرورگر گاهی روی body ویژگی اضافه می‌کنند؛ هشدار hydration بی‌اثر است
     <html lang="fa" dir="rtl" suppressHydrationWarning>

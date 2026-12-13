@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { db } from "./db";
 import { toFaDigits } from "./format";
 import { fmtJTime } from "./jalali";
@@ -45,17 +46,23 @@ export function backupText(at: Date | null, days: number | null): string {
 }
 
 /** وضعیت سیستم برای نوارها و کارت وضعیت؛ اگر دیتابیس در دسترس نباشد dbOk=false برمی‌گردد */
-export async function getSystemStatus(now = Date.now()): Promise<SystemStatus> {
+export const getSystemStatus = cache(async (): Promise<SystemStatus> => {
+  const now = Date.now();
   const isNetlify = process.env.NETLIFY === "true";
   const isSupabase = /supabase\./i.test(process.env.DATABASE_URL ?? "");
 
   let setting: { lastBackupAt: Date | null; lastKeepaliveAt: Date | null } | null = null;
   let dbOk = true;
+  // دو پرس‌وجو هم‌زمان اجرا می‌شوند؛ خطای حجم دیتابیس فقط همان کارت را پنهان می‌کند
+  const sizeQuery = isSupabase
+    ? Promise.resolve(db.$queryRaw<{ size: bigint }[]>`SELECT pg_database_size(current_database()) AS size`).catch(() => null)
+    : null;
   try {
     setting = await db.setting.findUnique({ where: { id: 1 }, select: { lastBackupAt: true, lastKeepaliveAt: true } });
   } catch {
     dbOk = false;
   }
+  const sizeRows = await sizeQuery;
 
   const backupAt = setting?.lastBackupAt ?? null;
   const backupDays = backupAt ? daysSince(backupAt, now) : null;
@@ -84,9 +91,8 @@ export async function getSystemStatus(now = Date.now()): Promise<SystemStatus> {
     }
     keepalive = { at, days, daysLeft, level, text };
 
-    try {
-      const rows = await db.$queryRaw<{ size: bigint }[]>`SELECT pg_database_size(current_database()) AS size`;
-      const bytes = Number(rows[0]?.size ?? 0);
+    if (sizeRows) {
+      const bytes = Number(sizeRows[0]?.size ?? 0);
       const pct = Math.min(100, Math.round((bytes / SUPABASE_DB_LIMIT_BYTES) * 1000) / 10);
       const mb = (n: number) => fa((Math.round((n / 1024 / 1024) * 10) / 10).toString().replace(".", "٫"));
       dbSize = {
@@ -95,10 +101,8 @@ export async function getSystemStatus(now = Date.now()): Promise<SystemStatus> {
         level: pct >= 90 ? "alert" : pct >= 80 ? "warn" : "ok",
         text: `حجم دیتابیس ${mb(bytes)} مگابایت از ${fa(500)} مگابایت (${fa(pct.toString().replace(".", "٫"))}٪)`,
       };
-    } catch {
-      dbSize = null;
     }
   }
 
   return { dbOk, backup, platform: { isNetlify, isSupabase, keepalive, dbSize } };
-}
+});

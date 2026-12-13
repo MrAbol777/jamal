@@ -35,7 +35,7 @@ const SPARE_ROWS = 3;
 
 const s = (v: string | null | undefined) => (v ?? "").trim();
 
-export function invoiceHtml(inv: FullInvoice, co: InvoiceCompany, size: PaperSize = "a4"): string {
+export function invoiceHtml(inv: FullInvoice, co: InvoiceCompany, size: PaperSize = "a4", fontCss = fonts()): string {
   const t = calcTotals(inv.items, inv.expenseAmount);
   const num = (v: string) => `<span class="n">${v}</span>`;
   // ممیز اعشار مثل نمونه‌های کاغذی نقطه است («٫» در این فونت شبیه «/» تاریخ دیده می‌شود)
@@ -77,7 +77,7 @@ export function invoiceHtml(inv: FullInvoice, co: InvoiceCompany, size: PaperSiz
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>صورتحساب ${e(customer)} - ${invNo}</title>
 <style>
-${fonts()}
+${fontCss}
 /* حاشیه صفحه از خود قالب (pdf.ts حاشیه را صفر می‌گذارد)؛ با @page در همه صفحات تکرار می‌شود */
 @page{size:${size === "a5" ? "A5" : "A4"};margin:${size === "a5" ? "7mm 7mm 7mm" : "12mm 13mm 12mm"}}
 *{box-sizing:border-box}

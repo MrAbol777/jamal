@@ -1,0 +1,9 @@
+# نام فایل‌های ساخته‌شده با محتوایشان عوض می‌شود، پس مرورگر لازم نیست دوباره آن‌ها را بپرسد
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=2592000
+
+/icons/*
+  Cache-Control: public, max-age=604800

@@ -76,11 +76,11 @@ export function InstallApp() {
 
   return (
     <details className="text-sm text-muted text-center">
-      <summary className="cursor-pointer font-bold min-h-11 content-center">نصب برنامه روی گوشی</summary>
+      <summary className="cursor-pointer font-bold min-h-11 content-center">نصب برنامه روی این دستگاه</summary>
       <p className="leading-7">
         {state === "ios"
           ? "در Safari دکمه‌ی «اشتراک‌گذاری» (مربع با فلش رو به بالا) را بزنید و «Add to Home Screen» را انتخاب کنید."
-          : "منوی مرورگر (⋮) را باز کنید و «نصب برنامه» یا «Add to Home screen» را بزنید."}
+          : "در کامپیوتر، آیکن نصب کنار نوار آدرس یا منوی مرورگر (⋮ ← Install / Apps) را بزنید. در گوشی، منوی مرورگر و بعد «نصب برنامه» یا «Add to Home screen»."}
       </p>
     </details>
   );
