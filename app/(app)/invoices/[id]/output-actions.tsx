@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { IconDownload, IconInvoice, IconPrinter, IconShare, IconSpinner } from "@/components/icons";
+import { printInPlace } from "@/lib/print-in-place";
 
 type Size = "a4" | "a5";
 const KEY = "paper-size";
@@ -50,7 +51,7 @@ const canShareFile = (file: File) => typeof navigator !== "undefined" && !!navig
 /** چاپ، اشتراک‌گذاری و دانلود صورتحساب */
 export function OutputActions({ id, fileBase }: { id: number; fileBase: string }) {
   const [size, setSize] = usePaperSize();
-  const [busy, setBusy] = useState<"share" | "download" | null>(null);
+  const [busy, setBusy] = useState<"print" | "share" | "download" | null>(null);
   const [ready, setReady] = useState<File | null>(null);
   const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
@@ -98,6 +99,23 @@ export function OutputActions({ id, fileBase }: { id: number; fileBase: string }
     }
   }
 
+  async function print() {
+    if (busy) return;
+    const url = `/invoices/${id}/html?size=${size}`;
+    // روی گوشی چاپ از قاب پنهان قابل‌اعتماد نیست؛ همان صفحه‌ی پیش‌نمایش با پنجره‌ی چاپ باز می‌شود
+    if (!window.matchMedia("(pointer: fine)").matches) return window.location.assign(`${url}&print=1`);
+    setBusy("print");
+    setReady(null);
+    setMessage(null);
+    try {
+      await printInPlace(url);
+    } catch {
+      setMessage({ tone: "error", text: "چاپ انجام نشد. دوباره بزنید، یا «پیش‌نمایش صورتحساب» را باز کنید و از آن‌جا چاپ کنید." });
+    } finally {
+      setBusy(null);
+    }
+  }
+
   const choose = (s: Size) => {
     setSize(s);
     setReady(null);
@@ -116,11 +134,12 @@ export function OutputActions({ id, fileBase }: { id: number; fileBase: string }
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <a href={`/invoices/${id}/html?size=${size}&print=1`} className="btn btn-primary action-tile">
-          <IconPrinter size={24} />
-          چاپ
-        </a>
+      <button type="button" className="btn btn-primary w-full !min-h-16 !text-lg" disabled={busy !== null} onClick={print}>
+        {busy === "print" ? <IconSpinner size={26} /> : <IconPrinter size={26} />}
+        {busy === "print" ? "در حال آماده‌سازی…" : `چاپ ${size.toUpperCase()}`}
+      </button>
+
+      <div className="grid grid-cols-2 gap-2">
         <button type="button" className="btn btn-soft action-tile" disabled={busy !== null} onClick={() => run("share")}>
           {busy === "share" ? <IconSpinner size={24} /> : <IconShare size={24} />}
           اشتراک
@@ -132,7 +151,7 @@ export function OutputActions({ id, fileBase }: { id: number; fileBase: string }
       </div>
 
       <div aria-live="polite" className="space-y-2">
-        {busy && <p className="text-sm text-muted text-center">در حال ساخت فایل PDF…</p>}
+        {(busy === "share" || busy === "download") && <p className="text-sm text-muted text-center">در حال ساخت فایل PDF…</p>}
         {ready && (
           <button type="button" className="btn btn-primary w-full" onClick={() => send(ready)}>
             <IconShare size={20} />
