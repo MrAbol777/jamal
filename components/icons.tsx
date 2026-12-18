@@ -106,6 +106,13 @@ export const IconDownload = (p: P) => (
   </Base>
 );
 
+export const IconTable = (p: P) => (
+  <Base {...p}>
+    <rect x="4" y="5" width="16" height="14" rx="2" />
+    <path d="M4 10h16M4 14.5h16M10 5v14" />
+  </Base>
+);
+
 export const IconUpload = (p: P) => (
   <Base {...p}>
     <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />

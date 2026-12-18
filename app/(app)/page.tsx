@@ -1,25 +1,12 @@
 import Link from "next/link";
-import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { calcTotals } from "@/lib/invoice";
-import { fmtInvoiceNo, fmtRial, toEnDigits, toFaDigits } from "@/lib/format";
+import { searchWhere } from "@/lib/invoice-search";
+import { fmtInvoiceNo, fmtRial, toFaDigits } from "@/lib/format";
 import { fmtJ } from "@/lib/jalali";
-import { IconCalendar, IconInvoice, IconPlus, IconSearch } from "@/components/icons";
+import { IconCalendar, IconDownload, IconInvoice, IconPlus, IconSearch } from "@/components/icons";
 
 export const dynamic = "force-dynamic";
-
-/** شرط جستجو: نام مشتری، شماره صورتحساب (مثلاً ۱۴۰۵۰۰۰۱ یا فقط ۱) یا شماره حواله یکی از ردیف‌ها */
-function searchWhere(rawQ: string): Prisma.InvoiceWhereInput | undefined {
-  if (!rawQ) return undefined;
-  const q = toEnDigits(rawQ).trim();
-  const or: Prisma.InvoiceWhereInput[] = [{ customer: { name: { contains: rawQ, mode: "insensitive" } } }];
-  if (/^\d+$/.test(q)) {
-    if (q.length > 4) or.push({ year: Number(q.slice(0, 4)), number: Number(q.slice(4)) });
-    else or.push({ number: Number(q) });
-    or.push({ items: { some: { havaleNo: q } } });
-  }
-  return { OR: or };
-}
 
 export default async function StatementsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const rawQ = ((await searchParams).q ?? "").trim();
@@ -71,11 +58,22 @@ export default async function StatementsPage({ searchParams }: { searchParams: P
         />
         <button className="btn btn-soft absolute left-0.5 top-0.5 !min-h-11 !py-1 !px-4 text-sm">جستجو</button>
       </form>
-      {rawQ && (
-        <Link href="/" className="inline-flex items-center gap-1 text-sm text-accent min-h-11">
-          پاک کردن جستجو
-        </Link>
-      )}
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        {rawQ ? (
+          <Link href="/" className="inline-flex items-center gap-1 text-sm text-accent min-h-11">
+            پاک کردن جستجو
+          </Link>
+        ) : (
+          <span />
+        )}
+        {invoices.length > 0 && (
+          // فایل را مرورگر می‌گیرد (نه next/link)؛ جستجوی فعلی هم در فایل اعمال می‌شود
+          <a href={`/invoices/export${rawQ ? `?q=${encodeURIComponent(rawQ)}` : ""}`} className="btn btn-ghost !min-h-11 !py-1 !px-3 text-sm">
+            <IconDownload size={18} />
+            اکسل فهرست
+          </a>
+        )}
+      </div>
 
       {invoices.length === 0 ? (
         <div className="card empty">
