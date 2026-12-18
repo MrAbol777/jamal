@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { IconDownload, IconInvoice, IconPrinter, IconShare, IconSpinner } from "@/components/icons";
+import { IconDownload, IconInvoice, IconPrinter, IconShare, IconSpinner, IconTable } from "@/components/icons";
 import { printInPlace } from "@/lib/print-in-place";
 
 type Size = "a4" | "a5";
@@ -139,7 +139,7 @@ export function OutputActions({ id, fileBase }: { id: number; fileBase: string }
         {busy === "print" ? "در حال آماده‌سازی…" : `چاپ ${size.toUpperCase()}`}
       </button>
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         <button type="button" className="btn btn-soft action-tile" disabled={busy !== null} onClick={() => run("share")}>
           {busy === "share" ? <IconSpinner size={24} /> : <IconShare size={24} />}
           اشتراک
@@ -148,6 +148,11 @@ export function OutputActions({ id, fileBase }: { id: number; fileBase: string }
           {busy === "download" ? <IconSpinner size={24} /> : <IconDownload size={24} />}
           دانلود
         </button>
+        {/* اکسل با تنظیم صفحه‌ی همین اندازه‌ی کاغذ ساخته می‌شود تا مستقیم چاپ شود */}
+        <a href={`/invoices/${id}/xlsx?size=${size}`} className="btn btn-soft action-tile" download>
+          <IconTable size={24} />
+          اکسل
+        </a>
       </div>
 
       <div aria-live="polite" className="space-y-2">
